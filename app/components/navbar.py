@@ -39,5 +39,5 @@ def navbar() -> rx.Component:
             ),
             class_name="container mx-auto flex items-center justify-between p-4",
         ),
-        class_name="bg-white border-b border-gray-200 sticky top-0 z-50",
+        class_name="bg-white border-b border-gray-200 sticky top-0 z-50 h-[80px]",
     )

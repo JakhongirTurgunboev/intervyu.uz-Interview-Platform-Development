@@ -1,8 +1,14 @@
-from sqlalchemy import create_engine
+import os
+import reflex as rx
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-import reflex as rx
+from sqlalchemy.ext.declarative import declarative_base
 
-config = rx.Config.get_config()
-engine = create_engine(config.db_url)
+if os.getenv("DATABASE_URL"):
+    DATABASE_URL = os.getenv("DATABASE_URL")
+else:
+    DATABASE_URL = "sqlite:///./test.db"
+engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+Base.metadata.create_all(bind=engine)

@@ -1,8 +1,6 @@
 from sqlalchemy import Column, Integer, String, Boolean, TIMESTAMP, text
-from sqlalchemy.ext.declarative import declarative_base
+from app.db import Base
 import bcrypt
-
-Base = declarative_base()
 
 
 class User(Base):

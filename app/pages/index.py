@@ -35,4 +35,5 @@ def index() -> rx.Component:
                 ),
             )
         ),
+        class_name="font-['Inter']",
     )

@@ -2,7 +2,9 @@ import reflex as rx
 from sqlalchemy.orm import Session
 from contextlib import contextmanager
 from app.models import User
-from app.db import SessionLocal
+from app.db import SessionLocal, Base, engine
+import bcrypt
+from typing import Generator
 
 
 class AuthState(rx.State):
@@ -15,7 +17,7 @@ class AuthState(rx.State):
         return self.token != ""
 
     @contextmanager
-    def _get_db_session(self) -> Session:
+    def _get_db_session(self) -> Generator[Session, None, None]:
         db = SessionLocal()
         try:
             yield db
@@ -26,6 +28,7 @@ class AuthState(rx.State):
     def register(self, form_data: dict):
         self.error_message = ""
         self.is_loading = True
+        yield
         email = form_data.get("email")
         password = form_data.get("password")
         full_name = form_data.get("full_name")
@@ -44,12 +47,14 @@ class AuthState(rx.State):
             db.add(new_user)
             db.commit()
         self.is_loading = False
+        yield
         return rx.redirect("/login")
 
     @rx.event
     def login(self, form_data: dict):
         self.error_message = ""
         self.is_loading = True
+        yield
         email = form_data.get("email")
         password = form_data.get("password")
         if not email or not password:
@@ -61,10 +66,12 @@ class AuthState(rx.State):
             if user and user.check_password(password):
                 self.token = f"token_for_{user.email}"
                 self.is_loading = False
+                yield
                 return rx.redirect("/")
             else:
                 self.error_message = "Invalid email or password."
                 self.is_loading = False
+                yield
 
     @rx.event
     def logout(self):
